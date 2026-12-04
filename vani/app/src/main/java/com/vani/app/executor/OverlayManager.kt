@@ -129,10 +129,10 @@ class OverlayManager(private val ctx: Context) {
         val orb = OrbView(c)
         val capW = minOf(dm.widthPixels - small - endX - dp(14) - pad, dp(300))
         val tv = TextView(c).apply {
-            text = "Connecting…"; setTextColor(Color.WHITE); textSize = style.text; maxLines = 4
+            text = "Connecting…"; setTextColor(Color.parseColor("#F8F5FF")); textSize = style.text; maxLines = 4
             typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
-            ellipsize = android.text.TextUtils.TruncateAt.END; setLineSpacing(0f, 1.1f)
-            setPadding(dp(16), dp(11), dp(16), dp(11))
+            ellipsize = android.text.TextUtils.TruncateAt.END; setLineSpacing(0f, 1.25f); letterSpacing = 0.01f; includeFontPadding = false
+            setPadding(dp(18), dp(12), dp(18), dp(12))
         }
         val cap = LinearLayout(c).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; visibility = View.GONE; alpha = 0f
@@ -243,7 +243,7 @@ class OverlayManager(private val ctx: Context) {
         if (you || vani) {
             val n = if (you) 4 else 5
             val sp = android.text.SpannableString(text)
-            sp.setSpan(android.text.style.ForegroundColorSpan(Color.parseColor(if (you) "#FFC857" else "#E9D5FF")), 0, n, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            sp.setSpan(android.text.style.ForegroundColorSpan(Color.parseColor(if (you) "#FFC857" else "#F0ABFC")), 0, n, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             sp.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, n, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             tv.text = sp
         } else tv.text = text
