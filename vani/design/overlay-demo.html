@@ -75,7 +75,7 @@ var ga='',gb='',gs='',i;
 for(i=0;i<4;i++)ga+=ring(39,7,5,i*Math.PI/2);
 for(i=0;i<3;i++)gb+=ring(28,4,4,i*Math.PI*2/3);
 for(i=0;i<12;i++)gs+='<path d="M'+pt(22,i*30)+' C'+pt(31,i*30+34)+' '+pt(40,i*30-4)+' '+pt(49,i*30+30)+'"/>';
-orb.innerHTML='<circle id="hl" cx="50" cy="50" r="48.5" fill="none" stroke-width="3"/>'
+orb.innerHTML=''
 +'<g id="rings" fill="none" stroke-linecap="round"><g id="ga">'+ga+'</g><g id="gb">'+gb+'</g><g id="gs">'+gs+'</g></g>'
 +'<circle id="cd" cx="50" cy="50" r="17" fill="#1a0b33"/>'
 +'<g id="mic" fill="none" stroke-width="2.2" stroke-linecap="round"><rect x="47.5" y="41.67" width="5" height="10" rx="2.5"/><path d="M44.17 48.33V50A5.83 5.83 0 0 0 55.83 50V48.33M50 55.83V58.33"/></g>'
@@ -92,7 +92,7 @@ row.style.left=pos.x*K+'px';row.style.top=pos.y*K+'px';
 var T=$('tgt');T.style.width=T.style.height=68*K+'px';T.style.bottom=56*K+'px';T.style.marginLeft=-34*K+'px';T.style.fontSize=22*K+'px'}
 function render(){var s=+V('size');
 ['size','rw','ba','ca','ts','cr'].forEach(function(k){var e=$('o_'+({size:'size',rw:'rw',ba:'ba',ca:'ca',ts:'ts',cr:'cr'})[k]);if(e)e.textContent=V(k)});
-$('hl').setAttribute('stroke',a2('#c084fc',40));
+
 $('rings').setAttribute('stroke',V('acc'));$('rings').setAttribute('stroke-width',V('rw'));
 $('cd').setAttribute('stroke',V('acc'));$('cd').setAttribute('stroke-width',V('rw'));
 $('mic').setAttribute('stroke',V('acc'));$('bars').setAttribute('fill',V('acc'));
