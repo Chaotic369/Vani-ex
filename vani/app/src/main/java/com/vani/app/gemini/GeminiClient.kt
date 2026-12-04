@@ -76,10 +76,65 @@ class GeminiClient(private val settings: SettingsRepo) {
             o["candidates"]?.jsonArray?.firstOrNull()?.jsonObject?.get("content")?.jsonObject?.get("parts")?.jsonArray
                 ?.mapNotNull { it.jsonObject["text"]?.jsonPrimitive?.contentOrNull }?.joinToString("") ?: ""
 
-        /** Fast grounded search helper for voice/background lookups using Gemini 2.5 Flash + Google Search. */
+        /** Real-time search through Gemini 2.5 Live (separate quota, has Google Search). The text answer is read out by the caller's voice model. */
+                suspend fun searchLive(query: String, apiKey: String? = null): String {
+                    val k = apiKey ?: key()
+                    val liveSearchModel = "gemini-2.5-flash-native-audio-preview-12-2025"
+                    val done = kotlinx.coroutines.CompletableDeferred<String>()
+                    val sb = StringBuilder()
+                    val clean = { s: String? -> (s ?: "").replace(k, "…") }
+                    fun fail(kind: GeminiException.Kind, msg: String) { done.completeExceptionally(GeminiException(kind, clean(msg))) }
+                    fun onText(webSocket: okhttp3.WebSocket, text: String) {
+                        val o = runCatching { Json.parseToJsonElement(text).jsonObject }.getOrNull() ?: return
+                        if (o.containsKey("setupComplete")) {
+                            webSocket.send(buildJsonObject { putJsonObject("realtimeInput") { put("text", query) } }.toString())
+                            return
+                        }
+                        val sc = o["serverContent"] as? JsonObject ?: return
+                        (sc["outputTranscription"] as? JsonObject)?.get("text")?.jsonPrimitive?.contentOrNull?.let { sb.append(it) }
+                        if (sc["turnComplete"]?.jsonPrimitive?.booleanOrNull == true) {
+                            val t = sb.toString().trim()
+                            if (t.isNotBlank()) done.complete(t) else fail(GeminiException.Kind.PARSE, "Live search returned an empty answer")
+                        }
+                    }
+                    val req = Request.Builder().url("wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=$k").build()
+                    val client = http.newBuilder().readTimeout(0, TimeUnit.MILLISECONDS).build()
+                    val ws = client.newWebSocket(req, object : okhttp3.WebSocketListener() {
+                        override fun onOpen(webSocket: okhttp3.WebSocket, response: okhttp3.Response) {
+                            webSocket.send(buildJsonObject {
+                                putJsonObject("setup") {
+                                    put("model", "models/$liveSearchModel")
+                                    putJsonObject("generationConfig") { putJsonArray("responseModalities") { add("AUDIO") } }
+                                    putJsonObject("systemInstruction") { putJsonArray("parts") { addJsonObject { put("text", "You are a search helper. Use Google Search for every question and answer in 2 to 3 short, plain sentences suitable for spoken voice playback. No markdown, no lists, no URLs. Never ask questions back.") } } }
+                                    putJsonArray("tools") { addJsonObject { putJsonObject("google_search") {} } }
+                                    putJsonObject("outputAudioTranscription") {}
+                                }
+                            }.toString())
+                        }
+                        override fun onMessage(webSocket: okhttp3.WebSocket, text: String) { onText(webSocket, text) }
+                        override fun onMessage(webSocket: okhttp3.WebSocket, bytes: okio.ByteString) { onText(webSocket, bytes.utf8()) }
+                        override fun onClosing(webSocket: okhttp3.WebSocket, code: Int, reason: String) { webSocket.close(code, null) }
+                        override fun onClosed(webSocket: okhttp3.WebSocket, code: Int, reason: String) {
+                            if (!done.isCompleted) fail(if (reason.contains("quota", true) || reason.contains("exhausted", true)) GeminiException.Kind.RATE_LIMIT else GeminiException.Kind.NETWORK, "Live search closed ($code) $reason")
+                        }
+                        override fun onFailure(webSocket: okhttp3.WebSocket, t: Throwable, response: okhttp3.Response?) {
+                            if (!done.isCompleted) fail(if (response?.code == 429) GeminiException.Kind.RATE_LIMIT else GeminiException.Kind.NETWORK, "Live search failed: ${t.message}" + (response?.let { " (HTTP ${it.code})" } ?: ""))
+                        }
+                    })
+                    try {
+                        return kotlinx.coroutines.withTimeout(20_000) { done.await() }
+                    } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
+                        throw GeminiException(GeminiException.Kind.NETWORK, "Live search timed out")
+                    } finally { runCatching { ws.close(1000, "bye") } }
+                }
+
+                /** Fast grounded search helper for voice/background lookups: Gemini 2.5 Live first, then Gemini 2.5 Flash + Google Search. */
         suspend fun searchGrounded(query: String, apiKey: String? = null): String {
             val k = apiKey ?: key()
-            val sys = "Answer in 2 to 3 short, plain sentences suitable for spoken voice playback. No markdown, no bullet points, no URLs."
+            try { return searchLive(query, k) }
+                        catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                        catch (e: GeminiException) { android.util.Log.w("Vani", "Live search failed, using REST fallback: ${e.message}") }
+                        val sys = "Answer in 2 to 3 short, plain sentences suitable for spoken voice playback. No markdown, no bullet points, no URLs."
             val body = buildJsonObject {
                 putJsonObject("systemInstruction") { putJsonArray("parts") { addJsonObject { put("text", sys) } } }
                 putJsonArray("contents") { addJsonObject { put("role", "user"); putJsonArray("parts") { addJsonObject { put("text", query) } } } }
