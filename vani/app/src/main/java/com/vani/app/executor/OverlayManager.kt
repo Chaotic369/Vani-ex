@@ -129,7 +129,7 @@ class OverlayManager(private val ctx: Context) {
         val orb = OrbView(c)
         val capW = minOf(dm.widthPixels - small - endX - dp(14) - pad, dp(300))
         val tv = TextView(c).apply {
-            text = "Connecting…"; setTextColor(Color.parseColor("#F8F5FF")); textSize = style.text; maxLines = 4
+            text = "Connecting…"; setTextColor(Color.parseColor("#F8F5FF")); textSize = style.text; maxLines = 6
             typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
             ellipsize = android.text.TextUtils.TruncateAt.END; setLineSpacing(0f, 1.25f); letterSpacing = 0.01f; includeFontPadding = false
             setPadding(dp(18), dp(12), dp(18), dp(12))

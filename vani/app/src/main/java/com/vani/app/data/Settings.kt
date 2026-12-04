@@ -111,7 +111,7 @@ class SettingsRepo(private val ctx: Context) {
         suspend fun prefsNow(): Prefs = prefs.first()
         suspend fun setOverlayOpacity(v: Int) = edit { it[K.oOpacity] = v.coerceIn(0, 100) }
         suspend fun setOverlayBg(v: String) = edit { it[K.oBg] = if (Regex("#[0-9A-Fa-f]{6}").matches(v)) v else "#000000" }
-        suspend fun setOverlayText(v: Float) = edit { it[K.oText] = v.coerceIn(11f, 20f) }
+        suspend fun setOverlayText(v: Float) = edit { it[K.oText] = v.coerceIn(10f, 34f) }
         suspend fun setOverlayRadius(v: Int) = edit { it[K.oRadius] = v.coerceIn(6, 34) }
         suspend fun setOverlayOrb(v: Int) = edit { it[K.oOrb] = v.coerceIn(44, 100) }
         suspend fun setOverlayOutline(v: Boolean) = edit { it[K.oOutline] = v }

@@ -959,7 +959,7 @@ function renderSettings(){
     +'<div class="mut">Live preview of the floating Live-mode overlay. Changes apply the next time you start Live mode. Drag the orb onto the ✕ to close it.</div>'
     +ovSl('Caption opacity','ovop',p.overlayOpacity==null?80:p.overlayOpacity,0,100,5,'%')
     +'<span class="albl">Caption colour</span><div class="chips">'+[['#000000','Black'],['#1A0B33','Dark purple'],['#0B1220','Navy']].map(c=>'<button class="chip'+((p.overlayBg||'#000000').toUpperCase()===c[0]?' p':'')+'" data-a="ovbg" data-id="'+c[0]+'">'+c[1]+'</button>').join('')+'</div>'
-    +ovSl('Text size','ovts',p.overlayText||14.5,11,20,0.5,' sp')+ovSl('Corner radius','ovcr',p.overlayRadius||24,6,34,1,' dp')+ovSl('Orb size','ovsz',p.overlayOrb||66,44,100,2,' dp')
+    +ovSl('Text size','ovts',p.overlayText||14.5,10,34,0.5,' sp')+ovSl('Corner radius','ovcr',p.overlayRadius||24,6,34,1,' dp')+ovSl('Orb size','ovsz',p.overlayOrb||66,44,100,2,' dp')
     +trow('Caption outline','Thin light border around the caption','overlayOutline',!!p.overlayOutline)
     +'<div class="row"><button class="chip sp" data-a="ovreset">Reset overlay look</button></div>');
   h+=sec('Control blocks','power','<span class="albl">Flow control in actions</span>'
