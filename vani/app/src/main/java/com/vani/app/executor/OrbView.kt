@@ -88,7 +88,7 @@ class OrbView(ctx: Context) : View(ctx) {
         c.translate((width - size) / 2f, (height - size) / 2f)
         c.scale(s, s)
 
-        c.drawCircle(50f, 50f, 49f, backing)
+        
                 glow.alpha = if (active) (140 + 115 * min(1f, level)).toInt() else 140
                 c.drawCircle(50f, 50f, 49f, glow)
         halo.strokeWidth = 3f; c.drawCircle(50f, 50f, 48.5f, halo)
