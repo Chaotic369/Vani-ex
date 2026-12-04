@@ -103,7 +103,7 @@ class OrbView(ctx: Context) : View(ctx) {
         // centre disc
         
         line.alpha = 255; line.strokeWidth = max(1.2f, 1.5f * px / s)
-        c.drawCircle(50f, 50f, 17f, fill); c.drawCircle(50f, 50f, 17f, line)
+        
         
         if ((mode == 1 || mode == 2) && level > 0.04f) {
             bar.color = accent
