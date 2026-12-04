@@ -83,7 +83,7 @@ class OrbView(ctx: Context) : View(ctx) {
         val s = size / 100f
         val active = mode != 0
         val px = resources.displayMetrics.density
-        val w = max(if (active) 1.5f else 1.2f, 1.7f * px / s)
+        val w = max(if (active) 0.7f else 0.5f, 0.8f * px / s)
         c.save()
         c.translate((width - size) / 2f, (height - size) / 2f)
         c.scale(s, s)
@@ -114,9 +114,9 @@ class OrbView(ctx: Context) : View(ctx) {
             }
         } else {
             bar.color = accent
-            line.strokeWidth = 2.2f; rect.set(47.5f, 41.67f, 52.5f, 51.67f); c.drawRoundRect(rect, 2.5f, 2.5f, line)
-            line.strokeWidth = 2.2f
-            rect.set(44.17f, 44.17f, 55.83f, 55.83f); c.drawArc(rect, 0f, 180f, false, line); c.drawLine(55.83f, 48.33f, 55.83f, 50f, line); c.drawLine(44.17f, 48.33f, 44.17f, 50f, line)
+            line.strokeWidth = 1.2f; rect.set(47.5f, 41.67f, 52.5f, 51.67f); c.drawRoundRect(rect, 2.5f, 2.5f, line)
+            line.strokeWidth = 1.2f
+                        rect.set(44.17f, 44.17f, 55.83f, 55.83f); c.drawArc(rect, 0f, 180f, false, line); c.drawLine(55.83f, 48.33f, 55.83f, 50f, line); c.drawLine(44.17f, 48.33f, 44.17f, 50f, line)
             c.drawLine(50f, 55.83f, 50f, 58.33f, line)
         }
         c.restore()
