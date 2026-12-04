@@ -104,7 +104,6 @@ class OverlayManager(private val ctx: Context) {
             text = "Connecting…"; setTextColor(Color.WHITE); textSize = style.text; maxLines = 4
             typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
             ellipsize = android.text.TextUtils.TruncateAt.END; setLineSpacing(0f, 1.1f)
-            setShadowLayer(dp(2).toFloat(), 0f, dp(1).toFloat(), Color.parseColor("#99000000"))
             setPadding(dp(16), dp(11), dp(16), dp(11))
         }
         val cap = LinearLayout(c).apply {
