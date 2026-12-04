@@ -924,7 +924,7 @@ function ovPrev(){const p=S.prefs,e=$('ovc'),o=$('ovo');if(!e||!o)return;const h
   e.style.borderRadius=(p.overlayRadius||24)+'px';e.style.fontSize=(p.overlayText||14.5)+'px';e.style.border=p.overlayOutline?'1px solid rgba(255,255,255,.33)':'0';
   e.style.background='none';e.style.border='0';e.style.fontWeight='700';e.style.lineHeight='1.35';e.style.letterSpacing='.01em';e.style.color='#f8f5ff';e.style.padding='12px 18px';
     const rw=o.parentNode;rw.style.position='relative';rw.style.isolation='isolate';rw.style.padding='0';rw.style.margin='0';rw.style.background='none';rw.style.boxShadow='none';
-      if(!rw.querySelector('.ovvg')){const vg=document.createElement('div');vg.className='ovvg';vg.style.cssText='position:absolute;inset:-10px;z-index:-1;pointer-events:none;background:rgba(0,0,0,.72);border-radius:12px;filter:blur(10px)';rw.insertBefore(vg,rw.firstChild)}e.innerHTML='<b style="color:#f0abfc">Vani:</b> I have saved the recommended video to your playlist.'}
+      if(!rw.querySelector('.ovvg')){const vg=document.createElement('div');vg.className='ovvg';vg.style.cssText='position:absolute;inset:-10px;z-index:-1;pointer-events:none;background:rgba(0,0,0,.72);border-radius:0';rw.insertBefore(vg,rw.firstChild)}e.innerHTML='<b style="color:#f0abfc">Vani:</b> I have saved the recommended video to your playlist.'}
 function ovSl(l,id,v,mn,mx,st,u){return '<div class="row"><span class="sp">'+l+'</span><span class="mut" id="'+id+'v">'+v+u+'</span></div><input type="range" min="'+mn+'" max="'+mx+'" step="'+st+'" value="'+v+'" data-in="'+id+'" aria-label="'+l+'" style="width:100%">'}
 function sp(k,v){return native('setPref',{key:k,value:v}).then(p=>{if(p&&p.model)S.prefs=p}).catch(fail)}
 function renderSettings(){

@@ -125,7 +125,7 @@ class OverlayManager(private val ctx: Context) {
         if (!canDraw()) return@post
         val c = svc ?: ctx
         val dm = ctx.resources.displayMetrics
-        val pad = dp(28); val big = dp(190); val small = dp(style.orb); val endX = dp(10); val endY = dp(84)
+        val pad = dp(12); val big = dp(190); val small = dp(style.orb); val endX = dp(10); val endY = dp(84)
         val orb = OrbView(c)
         val capW = minOf(dm.widthPixels - small - endX - dp(14) - pad, dp(300))
         val tv = TextView(c).apply {
@@ -167,7 +167,7 @@ class OverlayManager(private val ctx: Context) {
         }
         val root = LinearLayout(c).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; alpha = 0f
-                        setPadding(pad, pad, pad, pad); background = VignetteDrawable(pad.toFloat())
+                        setPadding(pad, pad, pad, pad); background = GradientDrawable().apply { shape = GradientDrawable.RECTANGLE; setColor(Color.parseColor("#B3000000")) }
             addView(orb, LinearLayout.LayoutParams(big, big))
             addView(cap, LinearLayout.LayoutParams(capW, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(4) })
         }

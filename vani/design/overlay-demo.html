@@ -90,8 +90,8 @@ orb.style.width=orb.style.height=s*K+'px';
 var cw=Math.min(360-s-10-14,300);cap.style.width=cw*K+'px';cap.style.marginLeft=4*K+'px';
 row.style.left=pos.x*K+'px';row.style.top=pos.y*K+'px';
 row.style.isolation='isolate';row.style.padding=0;row.style.margin=0;row.style.background='none';row.style.boxShadow='none';
-var vg=row.querySelector('.vg');if(!vg){vg=document.createElement('div');vg.className='vg';vg.style.cssText='position:absolute;z-index:-1;pointer-events:none;background:rgba(0,0,0,.72);border-radius:14px';row.insertBefore(vg,row.firstChild)}
-vg.style.inset=(-12*K)+'px';vg.style.filter='blur('+(12*K)+'px)';
+var vg=row.querySelector('.vg');if(!vg){vg=document.createElement('div');vg.className='vg';vg.style.cssText='position:absolute;z-index:-1;pointer-events:none;background:rgba(0,0,0,.72);border-radius:0';row.insertBefore(vg,row.firstChild)}
+vg.style.inset=(-12*K)+'px';vg.style.filter='none';
 var T=$('tgt');T.style.width=T.style.height=68*K+'px';T.style.bottom=56*K+'px';T.style.marginLeft=-34*K+'px';T.style.fontSize=22*K+'px'}
 function render(){var s=+V('size');
 ['size','rw','ba','ca','ts','cr'].forEach(function(k){var e=$('o_'+({size:'size',rw:'rw',ba:'ba',ca:'ca',ts:'ts',cr:'cr'})[k]);if(e)e.textContent=V(k)});
