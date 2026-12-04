@@ -125,14 +125,14 @@ class OverlayManager(private val ctx: Context) {
         if (!canDraw()) return@post
         val c = svc ?: ctx
         val dm = ctx.resources.displayMetrics
-        val pad = dp(12); val big = dp(190); val small = dp(style.orb); val endX = dp(10); val endY = dp(84)
+        val pad = dp(8); val big = dp(190); val small = dp(style.orb) * 3 / 4; val endX = dp(10); val endY = dp(84)
         val orb = OrbView(c)
-        val capW = minOf(dm.widthPixels - small - endX - dp(14) - pad, dp(300))
+        val capW = minOf(dm.widthPixels - small - endX - dp(14) - pad, dp(180))
         val tv = TextView(c).apply {
-            text = "Connecting…"; setTextColor(Color.parseColor("#F8F5FF")); textSize = style.text; maxLines = 6
+            text = "Connecting…"; setTextColor(Color.parseColor("#F8F5FF")); textSize = style.text * 0.85f; maxLines = 8
             typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
             ellipsize = android.text.TextUtils.TruncateAt.END; setLineSpacing(0f, 1.25f); letterSpacing = 0.01f; includeFontPadding = false
-            setPadding(dp(18), dp(12), dp(18), dp(12))
+            setPadding(dp(10), dp(6), dp(10), dp(6))
         }
         val cap = LinearLayout(c).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; visibility = View.GONE; alpha = 0f

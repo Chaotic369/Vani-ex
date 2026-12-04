@@ -96,7 +96,7 @@ class OrbView(ctx: Context) : View(ctx) {
         
         line.alpha = 255; line.strokeWidth = w
         
-        for (i in wavyA.indices) { c.save(); c.rotate(spin * 4f, 50f, 50f); c.drawPath(wavyA[i], line); c.restore() }
+        
         for (i in wavyB.indices) { c.save(); c.rotate(-spin * 6f, 50f, 50f); c.drawPath(wavyB[i], line); c.restore() }
         c.save(); c.rotate(spin * 2f, 50f, 50f); c.drawPath(spokes, line); c.restore()
 

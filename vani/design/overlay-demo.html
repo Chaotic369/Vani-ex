@@ -72,7 +72,7 @@ var NS='http://www.w3.org/2000/svg',ph=$('phone'),row=$('row'),orb=$('orb'),cap=
 function pt(r,a){var q=a*Math.PI/180;return(50+r*Math.cos(q)).toFixed(2)+','+(50+r*Math.sin(q)).toFixed(2)}
 function ring(r,a,k,o){var s=[];for(var i=0;i<120;i++)s.push(pt(r+a*Math.sin(k*i*Math.PI/60+o),i*3));return'<path d="M'+s.join(' L')+'Z"/>'}
 var ga='',gb='',gs='',i;
-for(i=0;i<4;i++)ga+=ring(39,7,5,i*Math.PI/2);
+
 for(i=0;i<3;i++)gb+=ring(28,4,4,i*Math.PI*2/3);
 for(i=0;i<12;i++)gs+='<path d="M'+pt(22,i*30)+' C'+pt(31,i*30+34)+' '+pt(40,i*30-4)+' '+pt(49,i*30+30)+'"/>';
 orb.innerHTML=''
