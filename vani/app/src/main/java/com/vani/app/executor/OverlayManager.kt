@@ -243,7 +243,7 @@ class OverlayManager(private val ctx: Context) {
         if (you || vani) {
             val n = if (you) 4 else 5
             val sp = android.text.SpannableString(text)
-            sp.setSpan(android.text.style.ForegroundColorSpan(Color.parseColor(if (you) "#FFC857" else "#F0ABFC")), 0, n, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            sp.setSpan(android.text.style.ForegroundColorSpan(if (you) Color.parseColor("#FFC857") else accentLight), 0, n, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             sp.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, n, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             tv.text = sp
         } else tv.text = text
