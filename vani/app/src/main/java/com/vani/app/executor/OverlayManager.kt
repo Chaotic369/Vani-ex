@@ -102,7 +102,7 @@ class OverlayManager(private val ctx: Context) {
         val capW = minOf(dm.widthPixels - small - endX - dp(14), dp(300))
         val tv = TextView(c).apply {
             text = "Connecting…"; setTextColor(Color.WHITE); textSize = style.text; maxLines = 4
-            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
             ellipsize = android.text.TextUtils.TruncateAt.END; setLineSpacing(0f, 1.1f)
             setPadding(dp(16), dp(11), dp(16), dp(11))
         }
