@@ -22,6 +22,21 @@ import com.vani.app.VaniApp
 /** Look of the Live-mode overlay; set in Settings > Overlay. */
 data class OverlayStyle(val opacity: Int = 80, val bg: String = "#000000", val text: Float = 14.5f, val radius: Int = 24, val orb: Int = 66, val outline: Boolean = false)
 
+/** Soft elliptical dark vignette that fills its bounds and fades to transparent at the edge. */
+private class VignetteDrawable : android.graphics.drawable.Drawable() {
+    private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        shader = android.graphics.RadialGradient(0f, 0f, 1f, intArrayOf(0xB3000000.toInt(), 0x99000000.toInt(), 0x00000000), floatArrayOf(0f, 0.55f, 1f), android.graphics.Shader.TileMode.CLAMP)
+    }
+    override fun draw(c: android.graphics.Canvas) {
+        val b = bounds; if (b.isEmpty) return
+        c.save(); c.translate(b.exactCenterX(), b.exactCenterY()); c.scale(b.width() / 2f, b.height() / 2f)
+        c.drawRect(-1f, -1f, 1f, 1f, paint); c.restore()
+    }
+    override fun setAlpha(alpha: Int) { paint.alpha = alpha }
+    override fun setColorFilter(cf: android.graphics.ColorFilter?) { paint.colorFilter = cf }
+    @Deprecated("Deprecated in Java") override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
+}
+
 class OverlayManager(private val ctx: Context) {
     private val main = Handler(Looper.getMainLooper())
     private var svc: VaniAccessibilityService? = null
@@ -97,9 +112,9 @@ class OverlayManager(private val ctx: Context) {
         if (!canDraw()) return@post
         val c = svc ?: ctx
         val dm = ctx.resources.displayMetrics
-        val big = dp(190); val small = dp(style.orb); val endX = dp(10); val endY = dp(84)
+        val pad = dp(28); val big = dp(190); val small = dp(style.orb); val endX = dp(10); val endY = dp(84)
         val orb = OrbView(c)
-        val capW = minOf(dm.widthPixels - small - endX - dp(14), dp(300))
+        val capW = minOf(dm.widthPixels - small - endX - dp(14) - pad, dp(300))
         val tv = TextView(c).apply {
             text = "Connecting…"; setTextColor(Color.WHITE); textSize = style.text; maxLines = 4
             typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
@@ -132,19 +147,20 @@ class OverlayManager(private val ctx: Context) {
         ).apply { gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL; y = dp(56) }
         var targetOn = false
         fun overTarget(root: View, p: WindowManager.LayoutParams): Boolean {
-            val ocx = p.x + orb.width / 2f   // the orb is the left-most child
+            val ocx = p.x + pad + orb.width / 2f   // the orb is the left-most child
             val ocy = p.y + root.height / 2f
             val tcx = dm.widthPixels / 2f; val tcy = dm.heightPixels - dp(56) - dp(34).toFloat()
             return kotlin.math.hypot(ocx - tcx, ocy - tcy) < dp(80)
         }
         val root = LinearLayout(c).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; alpha = 0f
+                        setPadding(pad, pad, pad, pad); background = VignetteDrawable()
             addView(orb, LinearLayout.LayoutParams(big, big))
             addView(cap, LinearLayout.LayoutParams(capW, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(4) })
         }
         val p = lp(Gravity.TOP or Gravity.START, 0).apply {
             flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE   // pass touches through while it is large
-            x = (dm.widthPixels - big) / 2; y = (dm.heightPixels - big) / 2
+            x = (dm.widthPixels - big) / 2 - pad; y = (dm.heightPixels - big) / 2 - pad
         }
         val startX = p.x; val startY = p.y
         // drag + tap on the orb once it is small
@@ -194,7 +210,7 @@ class OverlayManager(private val ctx: Context) {
                     val f = a.animatedValue as Float
                     val sz = (big + (small - big) * f).toInt()
                     orb.layoutParams = (orb.layoutParams as LinearLayout.LayoutParams).apply { width = sz; height = sz }
-                    p.x = (startX + (endX - startX) * f).toInt(); p.y = (startY + (endY - startY) * f).toInt()
+                    p.x = (startX + (endX - pad - startX) * f).toInt(); p.y = (startY + (endY - pad - startY) * f).toInt()
                     if (liveView === root) runCatching { wm()?.updateViewLayout(root, p) }
                 }
                 addListener(object : android.animation.AnimatorListenerAdapter() {

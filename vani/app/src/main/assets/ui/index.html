@@ -922,7 +922,8 @@ function ovOrbInner(){const q=(r,a)=>(50+r*Math.cos(a*Math.PI/180)).toFixed(1)+'
 function ovPrev(){const p=S.prefs,e=$('ovc'),o=$('ovo');if(!e||!o)return;const hx=(p.overlayBg||'#000000').replace('#',''),r=parseInt(hx.slice(0,2),16)||0,g=parseInt(hx.slice(2,4),16)||0,bl=parseInt(hx.slice(4,6),16)||0;
   o.style.width=o.style.height=(p.overlayOrb||66)+'px';e.style.background='rgba('+r+','+g+','+bl+','+((p.overlayOpacity==null?80:p.overlayOpacity)/100)+')';
   e.style.borderRadius=(p.overlayRadius||24)+'px';e.style.fontSize=(p.overlayText||14.5)+'px';e.style.border=p.overlayOutline?'1px solid rgba(255,255,255,.33)':'0';
-  e.style.background='none';e.style.border='0';e.style.fontWeight='700';e.innerHTML='<b>Vani:</b> I have saved the recommended video to your playlist.'}
+  e.style.background='none';e.style.border='0';e.style.fontWeight='700';
+    const rw=o.parentNode;rw.style.padding='18px';rw.style.margin='-18px';rw.style.background='radial-gradient(ellipse closest-side,rgba(0,0,0,.7) 0,rgba(0,0,0,.6) 55%,rgba(0,0,0,0) 100%)';e.innerHTML='<b>Vani:</b> I have saved the recommended video to your playlist.'}
 function ovSl(l,id,v,mn,mx,st,u){return '<div class="row"><span class="sp">'+l+'</span><span class="mut" id="'+id+'v">'+v+u+'</span></div><input type="range" min="'+mn+'" max="'+mx+'" step="'+st+'" value="'+v+'" data-in="'+id+'" aria-label="'+l+'" style="width:100%">'}
 function sp(k,v){return native('setPref',{key:k,value:v}).then(p=>{if(p&&p.model)S.prefs=p}).catch(fail)}
 function renderSettings(){
