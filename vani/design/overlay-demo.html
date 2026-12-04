@@ -89,7 +89,7 @@ function layout(){K=ph.clientWidth/360;var s=+V('size');
 orb.style.width=orb.style.height=s*K+'px';
 var cw=Math.min(360-s-10-14,300);cap.style.width=cw*K+'px';cap.style.marginLeft=4*K+'px';
 row.style.left=pos.x*K+'px';row.style.top=pos.y*K+'px';
-row.style.padding=28*K+'px';row.style.margin=-28*K+'px';row.style.background='radial-gradient(ellipse closest-side,rgba(0,0,0,.7) 0,rgba(0,0,0,.6) 55%,rgba(0,0,0,0) 100%)';
+row.style.padding=14*K+'px';row.style.margin=-14*K+'px';row.style.background='rgba(0,0,0,.7)';row.style.boxShadow='0 0 '+(14*K)+'px '+(10*K)+'px rgba(0,0,0,.6)';
 var T=$('tgt');T.style.width=T.style.height=68*K+'px';T.style.bottom=56*K+'px';T.style.marginLeft=-34*K+'px';T.style.fontSize=22*K+'px'}
 function render(){var s=+V('size');
 ['size','rw','ba','ca','ts','cr'].forEach(function(k){var e=$('o_'+({size:'size',rw:'rw',ba:'ba',ca:'ca',ts:'ts',cr:'cr'})[k]);if(e)e.textContent=V(k)});

@@ -22,18 +22,31 @@ import com.vani.app.VaniApp
 /** Look of the Live-mode overlay; set in Settings > Overlay. */
 data class OverlayStyle(val opacity: Int = 80, val bg: String = "#000000", val text: Float = 14.5f, val radius: Int = 24, val orb: Int = 66, val outline: Boolean = false)
 
-/** Soft elliptical dark vignette that fills its bounds and fades to transparent at the edge. */
-private class VignetteDrawable : android.graphics.drawable.Drawable() {
-    private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-        shader = android.graphics.RadialGradient(0f, 0f, 1f, intArrayOf(0xB3000000.toInt(), 0x99000000.toInt(), 0x00000000), floatArrayOf(0f, 0.55f, 1f), android.graphics.Shader.TileMode.CLAMP)
-    }
+/** Dark rectangle that fills its bounds; the outer [pad] px fade to transparent (soft edges and corners). */
+private class VignetteDrawable(private val pad: Float) : android.graphics.drawable.Drawable() {
+    private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    private val dark = 0xB3000000.toInt()
+    private val clear = 0x00000000
+    private val clamp = android.graphics.Shader.TileMode.CLAMP
     override fun draw(c: android.graphics.Canvas) {
         val b = bounds; if (b.isEmpty) return
-        c.save(); c.translate(b.exactCenterX(), b.exactCenterY()); c.scale(b.width() / 2f, b.height() / 2f)
-        c.drawRect(-1f, -1f, 1f, 1f, paint); c.restore()
+        val l = b.left.toFloat(); val t = b.top.toFloat(); val r = b.right.toFloat(); val bt = b.bottom.toFloat()
+        val pd = minOf(pad, b.width() / 2f, b.height() / 2f)
+        val il = l + pd; val it = t + pd; val ir = r - pd; val ib = bt - pd
+        p.shader = null; p.color = dark
+        c.drawRect(il, it, ir, ib, p)
+        p.color = 0xFF000000.toInt()
+        p.shader = android.graphics.LinearGradient(0f, t, 0f, it, clear, dark, clamp); c.drawRect(il, t, ir, it, p)
+        p.shader = android.graphics.LinearGradient(0f, ib, 0f, bt, dark, clear, clamp); c.drawRect(il, ib, ir, bt, p)
+        p.shader = android.graphics.LinearGradient(l, 0f, il, 0f, clear, dark, clamp); c.drawRect(l, it, il, ib, p)
+        p.shader = android.graphics.LinearGradient(ir, 0f, r, 0f, dark, clear, clamp); c.drawRect(ir, it, r, ib, p)
+        p.shader = android.graphics.RadialGradient(il, it, pd, dark, clear, clamp); c.drawRect(l, t, il, it, p)
+        p.shader = android.graphics.RadialGradient(ir, it, pd, dark, clear, clamp); c.drawRect(ir, t, r, it, p)
+        p.shader = android.graphics.RadialGradient(il, ib, pd, dark, clear, clamp); c.drawRect(l, ib, il, bt, p)
+        p.shader = android.graphics.RadialGradient(ir, ib, pd, dark, clear, clamp); c.drawRect(ir, ib, r, bt, p)
     }
-    override fun setAlpha(alpha: Int) { paint.alpha = alpha }
-    override fun setColorFilter(cf: android.graphics.ColorFilter?) { paint.colorFilter = cf }
+    override fun setAlpha(alpha: Int) {}
+    override fun setColorFilter(cf: android.graphics.ColorFilter?) {}
     @Deprecated("Deprecated in Java") override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
 }
 
@@ -154,7 +167,7 @@ class OverlayManager(private val ctx: Context) {
         }
         val root = LinearLayout(c).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; alpha = 0f
-                        setPadding(pad, pad, pad, pad); background = VignetteDrawable()
+                        setPadding(pad, pad, pad, pad); background = VignetteDrawable(pad.toFloat())
             addView(orb, LinearLayout.LayoutParams(big, big))
             addView(cap, LinearLayout.LayoutParams(capW, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(4) })
         }
