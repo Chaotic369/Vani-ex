@@ -120,7 +120,8 @@ class OverlayManager(private val ctx: Context) {
                                 )
                                 setStroke(dp(1), Color.parseColor(if (style.outline) "#66F0ABFC" else "#33C084FC"))
             }
-            addView(tv, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            background = null
+                        addView(tv, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         }
         val target = TextView(c).apply {
             text = "✕"; gravity = Gravity.CENTER; setTextColor(Color.WHITE); textSize = 22f; alpha = 0f; visibility = View.GONE
