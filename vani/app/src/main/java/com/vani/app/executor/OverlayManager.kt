@@ -112,8 +112,13 @@ class OverlayManager(private val ctx: Context) {
             background = GradientDrawable().apply {
                 cornerRadius = dp(style.radius).toFloat()
                 val base = runCatching { Color.parseColor(style.bg) }.getOrDefault(Color.BLACK)
-                setColor(Color.argb(style.opacity.coerceIn(0, 100) * 255 / 100, Color.red(base), Color.green(base), Color.blue(base)))
-                if (style.outline) setStroke(dp(1), Color.parseColor("#55FFFFFF"))
+                val al = style.opacity.coerceIn(0, 100) * 255 / 100
+                                orientation = GradientDrawable.Orientation.TL_BR
+                                colors = intArrayOf(
+                                    Color.argb(al, Color.red(base), Color.green(base), Color.blue(base)),
+                                    Color.argb(al, (Color.red(base) * 0.6f + 0x4C * 0.4f).toInt(), (Color.green(base) * 0.6f + 0x1D * 0.4f).toInt(), (Color.blue(base) * 0.6f + 0x95 * 0.4f).toInt())
+                                )
+                                setStroke(dp(1), Color.parseColor(if (style.outline) "#66F0ABFC" else "#33C084FC"))
             }
             addView(tv, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         }

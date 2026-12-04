@@ -4,7 +4,9 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.RadialGradient
 import android.graphics.RectF
+import android.graphics.Shader
 import android.provider.Settings
 import android.view.View
 import kotlin.math.PI
@@ -33,6 +35,11 @@ class OrbView(ctx: Context) : View(ctx) {
     private val backing = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = 0xE6200E40.toInt() }
     private val halo = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = 0x66C084FC.toInt() }
     private val bar = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+        /** Soft purple rim glow inside the orb; brightens with voice level. */
+        private val glow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.FILL
+            shader = RadialGradient(50f, 50f, 49f, intArrayOf(0x00000000, 0x00000000, 0x559333EA), floatArrayOf(0f, 0.6f, 1f), Shader.TileMode.CLAMP)
+        }
     private val wavyA: List<Path> = List(4) { ring(39f, 7f, 5f, it * PI.toFloat() / 2f) }
     private val wavyB: List<Path> = List(3) { ring(28f, 4f, 4f, it * PI.toFloat() * 2f / 3f) }
     private val spokes: Path = Path().apply {
@@ -82,6 +89,8 @@ class OrbView(ctx: Context) : View(ctx) {
         c.scale(s, s)
 
         c.drawCircle(50f, 50f, 49f, backing)
+                glow.alpha = if (active) (140 + 115 * min(1f, level)).toInt() else 140
+                c.drawCircle(50f, 50f, 49f, glow)
         halo.strokeWidth = 3f; c.drawCircle(50f, 50f, 48.5f, halo)
         line.color = accent
         
