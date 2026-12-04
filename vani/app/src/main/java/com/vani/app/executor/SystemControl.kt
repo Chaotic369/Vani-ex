@@ -141,7 +141,7 @@ object SystemControl {
             "wake_screen" -> {
                 val pm = ctx.getSystemService(PowerManager::class.java)
                 @Suppress("DEPRECATION") val wl = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP or PowerManager.ON_AFTER_RELEASE, "vani:wake")
-                wl.acquire(5000); "Screen woken (a PIN/pattern lock still has to be unlocked by the user)"
+                wl.acquire(15000); "Screen woken (a PIN/pattern lock still has to be unlocked by the user)"
             }
             "timer" -> { val s = v.toIntOrNull() ?: throw StepFailure("timer needs seconds"); if (!start(ctx, Intent(AlarmClock.ACTION_SET_TIMER).putExtra(AlarmClock.EXTRA_LENGTH, s).putExtra(AlarmClock.EXTRA_SKIP_UI, true))) throw StepFailure("No clock app could set the timer"); "Timer set for ${s}s" }
             "alarm" -> {

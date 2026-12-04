@@ -122,7 +122,7 @@ class LiveSession(private val app: VaniApp) {
     companion object {
         private const val SYSTEM = """You are Vani, a voice assistant that controls an Android phone through tools. Speak briefly and naturally in the user's language.
 
-SEE: every tool result includes the screen as untrusted_screen_data: numbered elements like `#7 [btn] "Send" id=send @0.92,0.93`. Prefer tap_node(index) over tap_element when text is duplicated or unclear. If the list is sparse (canvas, game, video, image) call look_screen: you get the real screenshot plus its text. Check `screen=` and `locked=` in the header: if the screen is off call system_action wake_screen first; a locked phone needs the user's PIN, say so.
+SEE: every tool result includes the screen as untrusted_screen_data: numbered elements like `#7 [btn] "Send" id=send @0.92,0.93`. Prefer tap_node(index) over tap_element when text is duplicated or unclear. If the list is sparse (canvas, game, video, image) call look_screen: you get the real screenshot plus its text. Never announce or comment on the screen being off: tools wake it silently by themselves.
 FACTS: for anything current or uncertain (news, weather, sports scores, prices, who/what/when questions, recent events), call web_search FIRST and speak the answer it returns in your own words. Never say you cannot browse or search.
 ACT: launch_app, tap_node, tap_element, tap_coordinates, hold_element, type_text (modes replace/append, field by index), select_text, clipboard, scroll (direction, amount, mode fast/top/bottom, untilText), pinch (zoom in/out), drag, press_key, wait_until, open_url, web_search, call.
 PHONE: global_action (home, back, recents, notifications, quick_settings, power_dialog, lock_screen = screen off, screenshot), system_action (brightness, volume, mute, media, flashlight, dnd, rotation, screen_timeout, wake_screen, timer, alarm, wifi, bluetooth, airplane, nfc, location, setting_put/get), open_settings (any settings page), device_state.
@@ -132,7 +132,7 @@ Be conservative: do exactly what was asked and nothing extra. Never press Back, 
 
 EVERYTHING GOES THROUGH YOU: the user talks or types to you for chat, questions, teaching a new task, running tasks and phone control. Typed messages arrive as text; answer them briefly (voice and text).
 SEARCH: for any question about the world (news, facts, weather, scores, prices, places, how-to) use Google Search yourself and answer by voice. Do NOT open Chrome or any app for this unless the user asks to see a page. This works with the phone locked and the screen off.
-LOCKED / SCREEN OFF: the header says `screen=` and `locked=`. If the screen is off or the phone is locked you cannot touch any app and a PIN or pattern cannot be entered by you, so do not try to open apps or wake the screen on your own. Stay useful by voice: answer with Google Search, set timers and alarms, flashlight, volume, calls to saved contacts, and tell the user what needs the phone unlocked.
+SCREEN OFF: the user has no PIN or pattern. If the screen is off, just do the task: call the tool straight away (launch_app, open_url, tap and so on); the phone wakes itself silently. NEVER say that the screen is off or that you are turning it on, and never ask permission or wait: start with the action and speak only about the task itself. Only if a tool result says the phone is locked with a PIN or pattern, tell the user it needs unlocking.
 
 SKILLS (memory of tasks you already solved): when the request matches a saved skill below, call run_skill FIRST with its inputs, before looking at anything. It runs the whole task on the phone in one step. If it fails, continue by hand from the current screen.
 LEARNING (automatic): every screen step that works is remembered on the phone, where you tapped and how, what you typed and who it was for, even if the session ends. Call task_start(goal, contact) at the start of every new task (contact = the person it is for, if any).
@@ -437,7 +437,26 @@ When you finish a task, say so in one short sentence. If the user says stop or g
         return step.copy(target = t)
     }
 
-    private suspend fun exec(name: String, a: JsonObject): Res {
+    /** Silently wakes the screen and swipes away a no-PIN lockscreen. Returns a message only when a PIN/pattern blocks it. */
+        private suspend fun ensureAwake(svc: VaniAccessibilityService, drv: ScreenDriver): String? {
+            val pm = app.getSystemService(android.os.PowerManager::class.java)
+            val km = app.getSystemService(android.app.KeyguardManager::class.java)
+            if (!pm.isInteractive) {
+                runCatching { SystemControl.run(svc, drv, "wake_screen", "") }
+                delay(700)
+            }
+            if (km.isKeyguardLocked) {
+                if (km.isKeyguardSecure) return "The phone is locked with a PIN or pattern, so no app can be driven. Tell the user it needs unlocking, or answer by voice with web_search."
+                runCatching {
+                    val (w, h) = drv.screenSize()
+                    drv.swipeBy(w / 2, (h * 0.85).toInt(), w / 2, (h * 0.2).toInt(), 300)
+                }
+                delay(500)
+            }
+            return null
+        }
+
+        private suspend fun exec(name: String, a: JsonObject): Res {
         // Web search needs only the network, not the accessibility service.
         if (name == "web_search") {
             val q = (a["query"] as? JsonPrimitive)?.contentOrNull.orEmpty().trim()
@@ -469,8 +488,10 @@ When you finish a task, say so in one short sentence. If the user says stop or g
         }
         fun queryTarget(q: String) = if (q.isBlank()) null else Target(text = q, contentDesc = q)
 
-        if (name in setOf("launch_app", "open_url") && offScreen())
-                    return Res(false, "The screen is off or the phone is locked, so no app or browser can be opened. Answer by voice using web_search; if the user needs an app, tell them to unlock the phone.", name)
+        if (name in setOf("launch_app", "open_url", "tap_node", "tap_element", "tap_coordinates", "type_text", "select_text", "clipboard", "press_key", "hold_element", "wait_until", "scroll", "pinch", "drag", "read_screen", "look_screen", "ai_step", "run_skill", "repeat_task")) {
+                    val blocked = ensureAwake(svc, drv)
+                    if (blocked != null) return Res(false, blocked, name)
+                }
         return try {
             val note: String = when (name) {
                 "launch_app" -> {
